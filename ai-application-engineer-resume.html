@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glenn Mark P. Jacob - AI Application Engineer Resume</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/html-docx-js/dist/html-docx.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    :root {
+      --ink: #102033;
+      --accent: #2563eb;
+      --accent-dark: #1e3a8a;
+      --muted: #526173;
+      --soft: #eff6ff;
+      --line: #d8e2ef;
+      --paper: #ffffff;
+      --page: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--page);
+      color: var(--ink);
+      font-size: 10.2px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #print-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #d1d5db;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    #print-bar button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 7px;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+    }
+
+    #btn-print { background: var(--ink); }
+    #btn-pdf { background: #b91c1c; }
+    #btn-docx { background: var(--accent); }
+
+    #resume {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 24px auto;
+      background: var(--paper);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+
+    .top-band {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 22px 28px 18px;
+      position: relative;
+    }
+
+    .top-band::after {
+      content: '';
+      position: absolute;
+      right: 28px;
+      top: 22px;
+      width: 84px;
+      height: 84px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      line-height: 1.05;
+      position: relative;
+      z-index: 1;
+    }
+
+    .headline {
+      color: #bfdbfe;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      margin-top: 4px;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 11px 0 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .contact-chip {
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 999px;
+      color: #e5edf8;
+      display: inline-flex;
+      font-size: 9.3px;
+      gap: 5px;
+      padding: 3px 9px;
+    }
+
+    .summary {
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e5edf8;
+      font-size: 10px;
+      line-height: 1.58;
+      max-width: 92%;
+      padding-top: 9px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .resume-body {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 235mm;
+    }
+
+    aside {
+      background: #f8fbff;
+      border-right: 1px solid var(--line);
+      padding: 16px 14px;
+    }
+
+    main { padding: 16px 22px; }
+
+    .section { margin-bottom: 13px; }
+
+    .section-title {
+      align-items: center;
+      color: var(--accent-dark);
+      display: flex;
+      font-size: 8.4px;
+      font-weight: 800;
+      gap: 7px;
+      letter-spacing: 1.15px;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+    }
+
+    .section-title::after {
+      background: var(--line);
+      content: '';
+      flex: 1;
+      height: 1px;
+    }
+
+    .tag-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    .tag {
+      background: #e7efff;
+      border: 1px solid #d5e3ff;
+      border-radius: 5px;
+      color: #1f2f46;
+      display: inline-block;
+      font-size: 8.8px;
+      font-weight: 650;
+      line-height: 1.35;
+      padding: 3px 6px;
+    }
+
+    .side-note,
+    .cert-item {
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.55;
+      margin-bottom: 6px;
+    }
+
+    .cert-item strong,
+    .side-note strong {
+      color: var(--ink);
+      display: block;
+      font-size: 9.2px;
+      font-weight: 800;
+    }
+
+    .entry { margin-bottom: 12px; }
+
+    .entry-head {
+      align-items: flex-start;
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .entry-title {
+      color: var(--ink);
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .entry-date {
+      color: var(--muted);
+      flex-shrink: 0;
+      font-size: 8.8px;
+      font-weight: 700;
+      padding-top: 1px;
+      white-space: nowrap;
+    }
+
+    .entry-role {
+      color: var(--accent-dark);
+      font-size: 9.7px;
+      font-weight: 750;
+      margin-bottom: 4px;
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 12px;
+    }
+
+    li {
+      color: var(--muted);
+      font-size: 9.4px;
+      line-height: 1.52;
+      margin-bottom: 2px;
+      position: relative;
+    }
+
+    li::before {
+      color: var(--accent);
+      content: '■';
+      font-size: 5px;
+      left: -11px;
+      position: absolute;
+      top: 4px;
+    }
+
+    .education-line {
+      color: var(--muted);
+      font-size: 9.4px;
+      line-height: 1.55;
+      margin-bottom: 4px;
+    }
+
+    .education-line strong { color: var(--ink); }
+
+    .small-grid {
+      display: grid;
+      gap: 7px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 7px 8px;
+    }
+
+    .mini-card strong {
+      color: var(--ink);
+      display: block;
+      font-size: 9.2px;
+      margin-bottom: 2px;
+    }
+
+    .mini-card span {
+      color: var(--muted);
+      font-size: 8.9px;
+      line-height: 1.45;
+    }
+
+    @page { size: A4; margin: 0; }
+
+    @media print {
+      body {
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #print-bar { display: none !important; }
+
+      #resume {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        min-height: 297mm;
+      }
+    }
+
+    @media (max-width: 820px) {
+      #resume {
+        margin: 0;
+        width: 100%;
+      }
+
+      .resume-body { grid-template-columns: 1fr; }
+
+      aside { border-right: 0; border-bottom: 1px solid var(--line); }
+
+      .summary { max-width: 100%; }
+
+      .top-band::after { display: none; }
+
+      .small-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="print-bar">
+  <button id="btn-print" onclick="printResume()"><i class="fa fa-print"></i> Print Resume</button>
+  <button id="btn-pdf" onclick="savePDF()"><i class="fa fa-file-pdf"></i> Download PDF</button>
+  <button id="btn-docx" onclick="saveDocx()"><i class="fa fa-file-word"></i> Download .DOCX</button>
+</div>
+
+<div id="resume">
+  <header class="top-band">
+    <h1>Glenn Mark P. Jacob</h1>
+    <div class="headline">AI &amp; Software Engineer | React Developer | AI-Assisted Development</div>
+    <div class="contact-row">
+      <div class="contact-chip"><i class="fa fa-location-dot"></i> Caloocan City, Philippines</div>
+      <div class="contact-chip"><i class="fa fa-phone"></i> 09519224479</div>
+      <div class="contact-chip"><i class="fa fa-envelope"></i> Jacobglennmark03@gmail.com</div>
+      <div class="contact-chip"><i class="fa fa-house-laptop"></i> Remote Work Ready</div>
+    </div>
+    <p class="summary">
+      Computer Science graduate and aspiring AI-first Application Engineer with hands-on experience building React applications,
+      Node.js/Express APIs, AI chatbot features, and IoT-backed web systems. Familiar with AI-assisted coding workflows using
+      Cursor, Windsurf, GitHub Copilot, and opencode, with a strong focus on validating generated output, solving problems carefully,
+      documenting work, and communicating blockers early in remote software projects.
+    </p>
+  </header>
+
+  <div class="resume-body">
+    <aside>
+      <section class="section">
+        <div class="section-title">Core Skills</div>
+        <div class="tag-wrap">
+          <span class="tag">React</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">Express.js</span>
+          <span class="tag">REST APIs</span>
+          <span class="tag">MongoDB</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">HTML/CSS</span>
+          <span class="tag">WordPress</span>
+          <span class="tag">Git/GitHub</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">AI Tools</div>
+        <div class="tag-wrap">
+          <span class="tag">Cursor</span>
+          <span class="tag">Windsurf</span>
+          <span class="tag">GitHub Copilot</span>
+          <span class="tag">opencode</span>
+          <span class="tag">Prompt Engineering</span>
+          <span class="tag">AI Chatbot Dev</span>
+          <span class="tag">API-Based AI</span>
+          <span class="tag">MCP Concepts</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">Role Readiness</div>
+        <p class="side-note"><strong>Development Approach</strong>Uses AI tools as coding support while reviewing logic, testing behavior, and keeping implementation understandable.</p>
+        <p class="side-note"><strong>Remote Work</strong>Comfortable working independently, documenting progress, and raising blockers early.</p>
+        <p class="side-note"><strong>Learning Alignment</strong>Actively strengthening modern frontend practices relevant to TypeScript, Next.js, and Tailwind CSS environments.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-title">Certifications</div>
+        <p class="cert-item"><strong>Google Developers Group Build With AI: The Future of AI &amp; Research</strong>June 2026</p>
+        <p class="cert-item"><strong>Certified Gemini AI Educator</strong>December 2025</p>
+        <p class="cert-item"><strong>Full-stack Development, DevOps, and AI-Assisted Coding</strong>November 2025</p>
+        <p class="cert-item"><strong>Cybersecurity in the Age of Cloud Computing and AI</strong>November 2025</p>
+        <p class="cert-item"><strong>AI Safety &amp; Ethics</strong>November 2025</p>
+      </section>
+
+      <section class="section">
+        <div class="section-title">Soft Skills</div>
+        <div class="tag-wrap">
+          <span class="tag">English Communication</span>
+          <span class="tag">Problem Solving</span>
+          <span class="tag">Attention to Detail</span>
+          <span class="tag">Technical Writing</span>
+          <span class="tag">Fast Feedback Response</span>
+        </div>
+      </section>
+    </aside>
+
+    <main>
+      <section class="section">
+        <div class="section-title">Relevant Experience &amp; Projects</div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <div class="entry-title">FloodSense - IoT-Based Flood Monitoring System for North Caloocan</div>
+            <div class="entry-date">Jan - May 2026</div>
+          </div>
+          <div class="entry-role">Lead Developer | Thesis Project</div>
+          <ul>
+            <li>Built an end-to-end flood monitoring system combining ESP32 sensors, web software, backend APIs, and community reporting features.</li>
+            <li>Created a React + Vite web application with responsive screens and offline support using Service Workers and IndexedDB.</li>
+            <li>Developed a Node.js + Express + MongoDB backend for frequent sensor updates, real-time monitoring, and reliable data handling.</li>
+            <li>Integrated an AI-powered chatbot for flood updates, safety guidance, and emergency information through API-based AI interaction.</li>
+            <li>Improved user experience by combining live sensor readings with clear dashboard feedback for faster situational awareness.</li>
+            <li>Prepared technical documentation and project explanations for presentation, review, and maintainability.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <div class="entry-title">GC Web Experts - Caloocan City, Metro Manila</div>
+            <div class="entry-date">Jun - Aug 2025</div>
+          </div>
+          <div class="entry-role">WordPress Developer</div>
+          <ul>
+            <li>Implemented website updates, content changes, image uploads, and on-page SEO improvements based on client or team requirements.</li>
+            <li>Enhanced WordPress functionality through theme/plugin adjustments while maintaining usability and responsive presentation.</li>
+            <li>Improved site performance through image compression, caching practices, and front-end layout adjustments.</li>
+            <li>Practiced careful requirement following, feedback implementation, and clear communication during web maintenance tasks.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <div class="entry-title">MindMate - AI-Powered Mental Health Chatbot</div>
+            <div class="entry-date">Nov 2023 - Jan 2024</div>
+          </div>
+          <div class="entry-role">Developer</div>
+          <ul>
+            <li>Developed an AI chatbot concept focused on supportive user interaction, conversational responses, and accessible frontend behavior.</li>
+            <li>Integrated API-based language model responses to connect user prompts with AI-generated replies.</li>
+            <li>Built responsive interface elements and focused on smooth user interaction, clarity, and reliable chatbot flow.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">AI-Assisted Development Strengths</div>
+        <div class="small-grid">
+          <div class="mini-card">
+            <strong>Responsible AI Usage</strong>
+            <span>Uses AI tools to accelerate coding, debugging, idea generation, and refactoring while checking correctness before accepting output.</span>
+          </div>
+          <div class="mini-card">
+            <strong>Structured Delivery</strong>
+            <span>Comfortable following instructions, breaking work into steps, documenting decisions, and improving implementation quality through feedback.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">Trainings &amp; Seminars</div>
+        <ul>
+          <li>Google Developers Group Build With AI: The Future of AI &amp; Research (June 2026)</li>
+          <li>Microsoft Fabric + Foundry Workshop (June 2026)</li>
+          <li>Global AI Manila AgentCamp (February 2026)</li>
+          <li>Microsoft Season of AI - MCP (December 2025)</li>
+          <li>The Code and Cloud Agentic Workshop (November 2025)</li>
+          <li>Microsoft Generative AI (August 2025)</li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <div class="section-title">Education</div>
+        <p class="education-line"><strong>Bachelor of Science in Computer Science</strong> - St. Clare College of Caloocan, Philippines | July 2026</p>
+        <p class="education-line"><strong>Honors:</strong> Cum Laude</p>
+        <p class="education-line"><strong>Science, Technology, Engineering and Mathematics (STEM)</strong> - Metropolitan Institute of Arts and Sciences, Caloocan City | 2022</p>
+      </section>
+
+      <section class="section">
+        <div class="section-title">References</div>
+        <ul>
+          <li>Rafael Maghari, Full Stack Developer - 0908 556 4464</li>
+          <li>Jason Pusing, Senior Web Developer - 0933 859 2288</li>
+          <li>Jereh James Laguerta, Digital Marketing Analyst, Reed Elsevier Philippines - 0919 094 4707</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  var FILE_BASE_NAME = 'Glenn_Mark_Jacob_AI_Application_Engineer_Resume';
+
+  function triggerPrint() {
+    window.print();
+  }
+
+  function printResume() {
+    triggerPrint();
+  }
+
+  function savePDF() {
+    if (!window.html2canvas || !window.jspdf) {
+      alert('PDF export libraries failed to load. Please refresh and try again.');
+      return;
+    }
+
+    var runExport = function () {
+      renderResumeCanvas(2).then(function (canvas) {
+        var imgData = canvas.toDataURL('image/png');
+        var jsPDF = window.jspdf.jsPDF;
+        var pdf = new jsPDF('p', 'mm', 'a4');
+        var pageWidth = pdf.internal.pageSize.getWidth();
+        var pageHeight = pdf.internal.pageSize.getHeight();
+
+        pdf.addImage(imgData, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+        pdf.save(FILE_BASE_NAME + '.pdf');
+      });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(runExport);
+    } else {
+      runExport();
+    }
+  }
+
+  function renderResumeCanvas(scale) {
+    var resume = document.getElementById('resume');
+    return html2canvas(resume, {
+      scale: scale,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+  }
+
+  function saveDocx() {
+    if (!window.html2canvas || !window.htmlDocx || !window.saveAs) {
+      alert('Export libraries failed to load. Please refresh and try again.');
+      return;
+    }
+
+    var runExport = function () {
+      renderResumeCanvas(2).then(function (canvas) {
+        var imgData = canvas.toDataURL('image/png');
+        var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' +
+          'body{margin:0;}img{width:100%;height:auto;display:block;}' +
+          '<\/style><\/head><body><img src="' + imgData + '"><\/body><\/html>';
+
+        var blob = htmlDocx.asBlob(html, {
+          orientation: 'portrait',
+          margins: { top: 0, right: 0, bottom: 0, left: 0 }
+        });
+        saveAs(blob, FILE_BASE_NAME + '.docx');
+      });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(runExport);
+    } else {
+      runExport();
+    }
+  }
+</script>
+
+</body>
+</html>

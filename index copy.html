@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Glenn Mark P. Jacob – Resume</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <!-- html-docx-js + FileSaver for .docx export -->
+  <script src="https://unpkg.com/html-docx-js/dist/html-docx.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 11.5px;
+      background: #d6d6d6;
+      color: #222;
+    }
+
+    /* ── Action Bar (hidden in print) ── */
+    #print-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: #fff;
+      border-bottom: 1px solid #ccc;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #print-bar button {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    #btn-print { background: #0a1220; color: #fff; }
+    #btn-print:hover { background: #060d18; }
+    #btn-pdf   { background: #c0392b; color: #fff; }
+    #btn-pdf:hover   { background: #922b21; }
+    #btn-docx  { background: #1f5fad; color: #fff; }
+    #btn-docx:hover  { background: #174d91; }
+
+    /* ── A4 Page Wrapper ── */
+    .resume-wrapper {
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      padding-bottom: 18px;
+      margin: 24px auto;
+      background: #fff;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.22);
+    }
+
+    /* ── Header ── */
+    .resume-header {
+      padding: 16px 24px 12px;
+      border-bottom: 2px solid #0a1220;
+    }
+    .resume-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0a1220;
+      letter-spacing: 0.3px;
+    }
+    .resume-header .subtitle {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+      margin-bottom: 6px;
+      font-style: italic;
+    }
+    .resume-header .summary {
+      font-size: 10.5px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    /* ── Two-Column Body ── */
+    .resume-body { display: flex; }
+
+    /* ── Left Sidebar ── */
+    .sidebar {
+      width: 178px;
+      min-width: 178px;
+      padding: 14px 13px 0;
+      border-right: 1px solid #e0e0e0;
+    }
+
+    /* Section title */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0a1220;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .section-title .icon-badge {
+      background: #0a1220;
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      flex-shrink: 0;
+    }
+    .section-divider {
+      border: none;
+      border-top: 1.5px solid #0a1220;
+      margin-bottom: 7px;
+    }
+
+    /* Sidebar contact */
+    .contact-item { margin-bottom: 6px; }
+    .contact-item .label { font-weight: 700; font-size: 10px; color: #222; }
+    .contact-item .value { font-size: 10px; color: #444; word-break: break-all; line-height: 1.4; }
+
+    /* Sidebar lists */
+    .sidebar-list {
+      padding-left: 12px;
+      line-height: 1.7;
+      font-size: 10px;
+      color: #333;
+    }
+    .sidebar-list li { margin-bottom: 1px; }
+
+    /* Sidebar section spacing */
+    .sb-section { margin-bottom: 13px; }
+
+    /* ── Main Content ── */
+    .main-content { flex: 1; padding: 14px 18px 0; }
+
+    .section-block { margin-bottom: 9px; }
+
+    /* Entry rows */
+    .entry-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    .entry-date {
+      min-width: 62px;
+      font-size: 10px;
+      color: #555;
+      font-weight: 600;
+      padding-top: 1px;
+      line-height: 1.45;
+    }
+    .entry-body { flex: 1; }
+    .entry-body .entry-title {
+      font-weight: 700;
+      font-size: 11px;
+      color: #222;
+    }
+    .entry-body .entry-sub {
+      font-size: 10px;
+      color: #666;
+      font-style: italic;
+      margin-bottom: 2px;
+    }
+    .entry-body .entry-plain {
+      font-size: 10px;
+      color: #555;
+      margin-bottom: 1px;
+    }
+    .entry-body ul {
+      padding-left: 13px;
+      font-size: 10px;
+      color: #444;
+      line-height: 1.55;
+    }
+    .entry-body ul li { margin-bottom: 2px; }
+
+    /* Full-width list (no date column) */
+    .full-list {
+      padding-left: 13px;
+      font-size: 10px;
+      color: #444;
+      line-height: 1.65;
+    }
+    .full-list li { margin-bottom: 2px; }
+
+    /* Disclaimer */
+    .disclaimer-text {
+      font-size: 10px;
+      color: #444;
+      line-height: 1.55;
+      padding-left: 3px;
+    }
+
+    /* ── Print / A4 PDF styles ── */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff; }
+      #print-bar { display: none !important; }
+      .resume-wrapper {
+        margin: 0;
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+        padding-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Action Bar ── -->
+<div id="print-bar">
+  <button id="btn-print" onclick="window.print()">
+    <i class="fa fa-print"></i> Print Resume
+  </button>
+  <button id="btn-pdf" onclick="savePDF()">
+    <i class="fa fa-file-pdf"></i> Download PDF
+  </button>
+  <button id="btn-docx" onclick="saveDocx()">
+    <i class="fa fa-file-word"></i> Download .DOCX
+  </button>
+</div>
+
+<!-- ── Resume (A4) ── -->
+<div class="resume-wrapper" id="resume">
+
+  <!-- Header -->
+  <div class="resume-header">
+    <h1>Glenn Mark P. Jacob</h1>
+    <div class="subtitle">Aspiring AI &amp; Software Engineer</div>
+    <p class="summary">
+      Aspiring AI &amp; Software Engineer focused on creating intelligent, user-centered solutions through
+      software development and AI integration. Committed to continuous learning and delivering
+      innovative, efficient, and scalable systems.
+    </p>
+  </div>
+
+  <!-- Body -->
+  <div class="resume-body">
+
+    <!-- ══ SIDEBAR ══ -->
+    <div class="sidebar">
+
+      <!-- Photo -->
+      <img
+        src="img/photo_2026-02-25_15-20-10.jpg"
+        alt="Glenn Mark P. Jacob"
+        style="width:122px;height:140px;object-fit:cover;object-position:top;border-radius:3px;border:2px solid #b0a0a0;display:block;margin-bottom:13px;"
+      />
+
+      <!-- Contact -->
+      <div class="sb-section">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-user"></i></span> Contact
+        </div>
+        <hr class="section-divider"/>
+        <div class="contact-item">
+          <div class="label">Address</div>
+          <div class="value">NPC Line Brixton Ville, Nissan St, Camarin Caloocan City</div>
+        </div>
+        <div class="contact-item">
+          <div class="label">Phone</div>
+          <div class="value">#09519224479</div>
+        </div>
+        <div class="contact-item">
+          <div class="label">E-mail</div>
+          <div class="value">Jacobglennmark03@gmail.com</div>
+        </div>
+      </div>
+
+      <!-- Skills -->
+      <div class="sb-section">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-star"></i></span> Skills
+        </div>
+        <hr class="section-divider"/>
+        <ul class="sidebar-list">
+          <li>AI chatbot development and API integration</li>
+          <li>JavaScript, Node.js, and backend development</li>
+          <li>AI Prompt engineering</li>
+          <li>System configuration</li>
+          <li>Analytical problem-solving</li>
+          <li>Technical communication</li>
+          <li>Public speaking and technical presentations</li>
+          <li>Collaborative team leadership</li>
+        </ul>
+      </div>
+
+    </div><!-- /sidebar -->
+
+    <!-- ══ MAIN CONTENT ══ -->
+    <div class="main-content">
+
+      <!-- Certifications -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-certificate"></i></span> Certifications
+        </div>
+        <hr class="section-divider"/>
+        <div class="entry-row">
+          <div class="entry-date">2025-12</div>
+          <div class="entry-body">
+            <div class="entry-title">Certified Gemini AI Educator, Google</div>
+            <div class="entry-sub">(Dec 2025)</div>
+          </div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-date">2025-08</div>
+          <div class="entry-body">
+            <div class="entry-title">Microsoft Generative AI for Beginners, Microsoft</div>
+            <div class="entry-sub">(Aug 2025)</div>
+          </div>
+        </div>
+        <div class="entry-row">
+          <div class="entry-date">2025-11</div>
+          <div class="entry-body">
+            <div class="entry-title">AI Safety &amp; Ethics, St Clare College</div>
+            <div class="entry-sub">(Nov 2025)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-briefcase"></i></span> Experience
+        </div>
+        <hr class="section-divider"/>
+        <div class="entry-row">
+          <div class="entry-date">2025-06 –<br/>2025-08</div>
+          <div class="entry-body">
+            <div class="entry-title">WordPress Developer</div>
+            <div class="entry-sub">GC Web Experts, Caloocan City, Metro Manila, Philippines</div>
+            <ul>
+              <li>Enhanced website functionality by implementing custom WordPress themes and plugins.</li>
+              <li>Updated website in WordPress, uploading images and conducting SEO.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="entry-row" style="margin-top:5px;">
+          <div class="entry-date">2023-11 –<br/>2024-01</div>
+          <div class="entry-body">
+            <div class="entry-title">Social Media Manager</div>
+            <div class="entry-sub">Remote</div>
+            <ul>
+              <li>Managed multiple social media platforms, ensuring a consistent brand voice and message.</li>
+              <li>Successfully built a loyal following by consistently sharing valuable content that resonated with the target audience.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-graduation-cap"></i></span> Education
+        </div>
+        <hr class="section-divider"/>
+
+        <!-- College (no start date shown) -->
+        <div class="entry-row">
+          <div class="entry-date">&nbsp;</div>
+          <div class="entry-body">
+            <div class="entry-title">Currently 4 Year BS: Computer Science</div>
+            <div class="entry-sub">St. Clare College of Caloocan – Caloocan, Philippines</div>
+            <ul>
+              <li>Tertiary</li>
+              <li>GPA: 1.35</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- STEM -->
+        <div class="entry-row" style="margin-top:5px;">
+          <div class="entry-date">2022-01</div>
+          <div class="entry-body">
+            <div class="entry-title">Science, Technology, Engineering and Mathematics (STEM)</div>
+            <div class="entry-sub">Metropolitan Institute of Arts and Sciences – Caloocan City</div>
+            <div class="entry-plain">Secondary</div>
+          </div>
+        </div>
+
+        <!-- High School -->
+        <div class="entry-row" style="margin-top:5px;">
+          <div class="entry-date">2020-01</div>
+          <div class="entry-body">
+            <div class="entry-plain" style="font-weight:600; color:#333;">Camarin High School – Camarin Caloocan City</div>
+            <div class="entry-plain">Secondary</div>
+          </div>
+        </div>
+
+        <!-- Elementary -->
+        <div class="entry-row" style="margin-top:5px;">
+          <div class="entry-date">2016-01</div>
+          <div class="entry-body">
+            <div class="entry-plain" style="font-weight:600; color:#333;">Camarin Elementary School – Camarin Caloocan City</div>
+            <div class="entry-plain">Primary</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- References -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-thumbs-up"></i></span> References
+        </div>
+        <hr class="section-divider"/>
+        <ul class="full-list">
+          <li>Rafael, Maghari, Full Stack Developer and Opticare, 0908 556 4464</li>
+          <li>Jason, Pusing, Senior Web Developer, 0933 859 2288</li>
+          <li>Jereh James Laguerta, Digital Marketing Analyst Reed Elsevier Philippines 09190944707</li>
+        </ul>
+      </div>
+
+      <!-- Trainings and Seminar -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-chalkboard-teacher"></i></span> Trainings and Seminar
+        </div>
+        <hr class="section-divider"/>
+        <ul class="full-list">
+          <li>Global AI Manila AgentCamp (Feb 2026)</li>
+          <li>Google Certified Gemini AI Educator (Dec 2025)</li>
+          <li>Season of AI - MCP (Dec 2025)</li>
+          <li>Microsoft Generative AI (August 2025)</li>
+        </ul>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-shield-alt"></i></span> Disclaimer
+        </div>
+        <hr class="section-divider"/>
+        <p class="disclaimer-text">
+          I hereby certify that above information is true and correct according to the best of
+          my knowledge and beliefs.
+        </p>
+      </div>
+
+      <!-- Contacts -->
+      <div class="section-block">
+        <div class="section-title">
+          <span class="icon-badge"><i class="fa fa-address-book"></i></span> Contacts
+        </div>
+        <hr class="section-divider"/>
+        <ul class="full-list">
+          <li>#09519224479</li>
+          <li>Jacobglennmark03@gmail.com</li>
+          <li>NPC Line Brixton Ville, Nissan St, Camarin Caloocan City</li>
+        </ul>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /resume-body -->
+</div><!-- /resume-wrapper -->
+
+<script>
+  /* ── Download PDF: hide bar, print, restore ── */
+  function savePDF() {
+    var bar = document.getElementById('print-bar');
+    bar.style.display = 'none';
+    window.print();
+    bar.style.display = 'flex';
+  }
+
+  /* ── Download .DOCX ── */
+  function saveDocx() {
+    var css = [
+      'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#222}',
+      'h1{font-size:22pt;color:#0a1220;margin-bottom:2pt}',
+      '.subtitle{color:#888;font-style:italic;font-size:10pt}',
+      '.summary{font-size:10.5pt;margin-bottom:8pt}',
+      '.resume-header{padding-bottom:8pt;border-bottom:2pt solid #0a1220;margin-bottom:8pt}',
+      '.resume-body{display:table;width:100%}',
+      '.sidebar{display:table-cell;width:28%;vertical-align:top;padding-right:10pt;border-right:1pt solid #ccc}',
+      '.main-content{display:table-cell;width:72%;vertical-align:top;padding-left:10pt}',
+      '.section-title{font-size:10pt;font-weight:bold;color:#0a1220;text-transform:uppercase;border-bottom:1.5pt solid #0a1220;padding-bottom:2pt;margin-top:8pt;margin-bottom:4pt}',
+      '.icon-badge{display:none}',
+      '.section-divider{display:none}',
+      '.contact-item{margin-bottom:5pt}',
+      '.label{font-weight:bold;font-size:9pt}',
+      '.value{font-size:9pt}',
+      '.sidebar-list,.full-list{margin:0 0 4pt 0;padding-left:12pt;font-size:9pt}',
+      '.sb-section{margin-bottom:10pt}',
+      '.section-block{margin-bottom:10pt}',
+      '.entry-row{display:table;width:100%;margin-bottom:5pt}',
+      '.entry-date{display:table-cell;width:60pt;font-size:9pt;color:#555;font-weight:bold;vertical-align:top}',
+      '.entry-body{display:table-cell;vertical-align:top}',
+      '.entry-title{font-weight:bold;font-size:10pt}',
+      '.entry-sub{font-style:italic;font-size:9pt;color:#666}',
+      '.entry-plain{font-size:9pt;color:#555}',
+      '.entry-body ul{padding-left:12pt;font-size:9pt;margin:2pt 0}',
+      '.disclaimer-text{font-size:9pt}',
+      'img{width:100pt;height:120pt;object-fit:cover}'
+    ].join('');
+
+    var head = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' + css + '<\/style><\/head><body>';
+    var body = document.getElementById('resume').innerHTML;
+    var foot = '<\/body><\/html>';
+    var fullHtml = head + body + foot;
+
+    var blob = htmlDocx.asBlob(fullHtml, {
+      orientation: 'portrait',
+      margins: { top: 720, right: 720, bottom: 720, left: 720 }
+    });
+    saveAs(blob, 'Glenn_Mark_Jacob_Resume.docx');
+  }
+</script>
+
+</body>
+</html>
